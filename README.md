@@ -1,0 +1,116 @@
+# liveme-mcp
+
+Publish your project to the internet from your AI assistant. **liveme.cloud** hosts it for free —
+static sites, Node and Python apps, and PHP — and this [Model Context Protocol](https://modelcontextprotocol.io)
+server lets Claude, Cursor, Windsurf, VS Code and other MCP clients deploy it, read its logs, store its
+secrets, and manage its database, mailboxes and domain.
+
+You say *"put this on liveme"*, and the AI packs the project folder, uploads it, and gives you the live URL.
+
+## 1. Connect this computer
+
+In the liveme client area open **Connect your AI** and copy the code (it looks like `LM-XXXX-XXXX`), then:
+
+```bash
+npx -y liveme-mcp login
+```
+
+The key is saved in `~/.config/liveme/credentials.json`, readable only by you. Codes last 10 minutes and work once.
+`npx -y liveme-mcp whoami` shows which site this computer is connected to.
+
+## 2. Add it to your AI tool
+
+**Claude Code**
+
+```bash
+claude mcp add liveme -- npx -y liveme-mcp
+```
+
+**Claude Desktop** — `claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "liveme": { "command": "npx", "args": ["-y", "liveme-mcp"] }
+  }
+}
+```
+
+**Cursor** — `~/.cursor/mcp.json` (or `.cursor/mcp.json` in the project)
+
+```json
+{
+  "mcpServers": {
+    "liveme": { "command": "npx", "args": ["-y", "liveme-mcp"] }
+  }
+}
+```
+
+**Windsurf** — `~/.codeium/windsurf/mcp_config.json`
+
+```json
+{
+  "mcpServers": {
+    "liveme": { "command": "npx", "args": ["-y", "liveme-mcp"] }
+  }
+}
+```
+
+**VS Code** — `.vscode/mcp.json`
+
+```json
+{
+  "servers": {
+    "liveme": { "type": "stdio", "command": "npx", "args": ["-y", "liveme-mcp"] }
+  }
+}
+```
+
+Prefer an environment variable over `login`? Set `LIVEME_API_KEY=lm_…` (create a key in the client area under
+API keys) in the server's `env` block.
+
+### Hosted alternative (no install)
+
+Chat apps that cannot run a local command (claude.ai, ChatGPT and other remote-MCP clients) can use the hosted
+server instead:
+
+```
+https://liveme.cloud/mcp
+```
+
+with the header `Authorization: Bearer lm_…`. The hosted server cannot read files on your computer, so
+`liveme_deploy_folder` is only available in this local package; the hosted one deploys files the AI writes or a
+public URL.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `liveme_deploy_folder` | Packs a local folder and publishes it; returns the live URL (or the build log if it failed) |
+| `liveme_deploy_files` | Publishes files written inline by the AI |
+| `liveme_deploy_from_url` | Publishes a public `.zip` / `.tar.gz` or GitHub repository |
+| `liveme_list_deploys` · `liveme_deploy_log` | Deploy history, build logs |
+| `liveme_rollback` | Makes an earlier deploy live again (asks for confirmation) |
+| `liveme_status` · `liveme_stats` | Site URL, what is live, usage of the free limits · visitors, requests, bandwidth |
+| `liveme_app_logs` · `liveme_restart_app` | Output of a Node / Python app · restart it |
+| `liveme_env_list` · `liveme_env_set` · `liveme_env_delete` | Secrets such as `OPENAI_API_KEY`, stored encrypted |
+| `liveme_database_info` · `liveme_database_create` | The free MariaDB (MySQL-compatible) database |
+| `liveme_mailboxes_list` · `liveme_mailboxes_create` · `liveme_mailboxes_delete` | Up to 3 mailboxes on your domain |
+| `liveme_domain_status` · `liveme_domain_attach` | Use your own domain (set its nameservers to ns1/ns2.liveme.cloud) |
+
+## What gets uploaded
+
+`liveme_deploy_folder` respects `.gitignore` and `.livemeignore` (same syntax), never follows links that point
+outside the folder, and always leaves out `node_modules`, `.git`, virtualenvs, caches and secret files such as
+`.env` — put those values in `liveme_env_set` instead. Limits: 200 MB and 20,000 files per upload, and the space
+left on your account.
+
+liveme detects what the project is (static, Node, Python, PHP). To override it, add a `liveme.json`:
+
+```json
+{ "kind": "app", "build": "npm run build", "start": "node server.js" }
+```
+
+## License
+
+MIT
