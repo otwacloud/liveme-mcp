@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setup guide
+    url: https://liveme.cloud/docs/mcp
+    about: Connecting Claude, Cursor, VS Code and other tools, step by step.
+  - name: Changelog
+    url: https://liveme.cloud/docs/mcp/changelog
+    about: Every release of the hosted server and this package.
+  - name: Security problem
+    url: https://github.com/otwacloud/liveme-mcp/security/advisories/new
+    about: Report it privately — please do not open a public issue.
