@@ -1,0 +1,19 @@
+name: Bug report
+description: Something in liveme-mcp does not work as described.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: { label: liveme-mcp version, description: 'Output of `npx -y liveme-mcp --version`.', placeholder: 'liveme-mcp 0.3.0' }
+    validations: { required: true }
+  - type: input
+    id: client
+    attributes: { label: AI tool, placeholder: 'Claude Code 2.x, Cursor 1.x, …' }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: 'The tool you called, what you expected and what you got. Remove API keys, connect codes and anything private.' }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
