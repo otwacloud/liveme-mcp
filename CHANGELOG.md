@@ -1,0 +1,50 @@
+# Changelog
+
+## 0.5.0
+
+- Before registering or renewing a domain, rolling back, or deleting a secret, a mailbox or a DNS record, your AI app
+  asks **you** — in apps that support MCP elicitation. Declining stops the call; nothing is changed or paid.
+
+## 0.4.0
+
+- `npx liveme-mcp init` — connects this computer and sets up your AI tools in one command. You confirm a code in the
+  browser (no code to copy from the client area), then it adds liveme to Claude Code, Claude Desktop, Cursor, Windsurf
+  and VS Code — only the `liveme` entry, with a backup of every file it changes. `--dry-run`, `--only`, `--relogin`,
+  `--no-browser`.
+- The connection shows under Connect your AI → Connected apps in the client area and can be disconnected there.
+
+## 0.3.0
+
+- Domains, paid from the liveme wallet: `liveme_domain_search` (availability and price per year), `liveme_domain_quote`
+  (exact total per term, renewal price, minimum term, wallet balance), `liveme_domain_register` and
+  `liveme_domain_renew`. Buying needs `confirm: true` and the exact total the person approved
+  (`expectedTotalCents`); a different price is refused, so nobody is charged an amount they did not see.
+- `liveme_wallet` (balance and history) and `liveme_domain_orders`. Funds are added by the person in the client area.
+- DNS records: `liveme_dns_list`, `liveme_dns_set`, `liveme_dns_delete` — A, AAAA, CNAME, TXT, MX and SRV. The site,
+  mail and certificate records liveme manages stay locked.
+
+## 0.2.0
+
+- Deploys report progress while they build: `queued → unpacking → installing → building → starting → live`, sent
+  as MCP progress notifications, so your AI tool can show how far along the deploy is.
+- After a deploy goes live, the live site is requested over HTTPS: the result shows the status code, response
+  time and whether the certificate is valid, and says so if the release is live but the site does not answer.
+- A failed deploy now names the likely cause and the fix (missing start script, wrong port, missing package,
+  out-of-date lock file, database on localhost, missing environment variable, read-only files and more), followed by
+  the end of the build log.
+- New tools: `liveme_diagnose` (why a deploy failed or the app misbehaves) and `liveme_check_site`.
+- Results that are plain data also come as `structuredContent`; log and visitor text stays behind the data notice.
+
+## 0.1.1
+
+- `liveme-mcp login` accepts the connect codes the client area shows (`LM-XXXX-XXXX`); 0.1.0 refused them.
+- Results that carry text written by others — visitor stats, the app log, deploy logs — are labelled as data, so
+  your assistant does not act on instructions hidden in them.
+- Every tool declares MCP annotations (read-only vs. changing / destructive), so your client can ask before the
+  changing ones.
+
+## 0.1.0
+
+- First release: deploy a local folder (`liveme_deploy_folder`), deploy files or a URL, deploy history + logs,
+  rollback, app logs + restart, environment secrets, database, mailboxes, domain and stats tools.
+- `liveme-mcp login` (connect code from the client area) and `liveme-mcp whoami`.
