@@ -1,0 +1,57 @@
+{
+  "name": "liveme-mcp",
+  "version": "0.11.0",
+  "mcpName": "cloud.liveme/liveme",
+  "description": "Model Context Protocol server for liveme.cloud — let your AI assistant publish your project to the internet, read its logs, set secrets, and manage its database, mailboxes and domain.",
+  "license": "MIT",
+  "homepage": "https://liveme.cloud/docs/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/otwacloud/liveme-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/otwacloud/liveme-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "liveme",
+    "hosting",
+    "deploy",
+    "claude",
+    "cursor",
+    "ai"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "bin": {
+    "liveme-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "type-check": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test test/*.test.js",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.2"
+  }
+}
