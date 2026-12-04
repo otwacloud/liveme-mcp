@@ -1,0 +1,25 @@
+name: releases
+on:
+  push: { branches: [master], tags: ['v*'] }
+permissions: { contents: write }
+concurrency: { group: releases, cancel-in-progress: false }
+jobs:
+  releases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { fetch-depth: 0 }
+      - name: Create the missing GitHub Releases from CHANGELOG.md
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          newest=$(git tag -l 'v*' --sort=-version:refname | head -1)
+          for tag in $(git tag -l 'v*' --sort=version:refname); do
+            if gh release view "$tag" >/dev/null 2>&1; then continue; fi
+            v=${tag#v}
+            notes=$(awk -v v="$v" '$0 == "## " v {f=1; next} /^## /{f=0} f' CHANGELOG.md)
+            [ -n "$notes" ] || notes="See CHANGELOG.md."
+            printf '%s\n\n---\nInstall this version: `npx -y liveme-mcp@%s` · Every release: https://liveme.cloud/docs/mcp/changelog\n' "$notes" "$v" > notes.md
+            latest=false; [ "$tag" = "$newest" ] && latest=true
+            gh release create "$tag" --verify-tag --title "liveme-mcp $v" --notes-file notes.md --latest=$latest
+            echo "::notice::created release $tag"
+          done
