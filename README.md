@@ -1,0 +1,216 @@
+# liveme-mcp
+
+[![npm](https://img.shields.io/npm/v/liveme-mcp?label=npm&color=0a66c2)](https://www.npmjs.com/package/liveme-mcp)
+[![CI](https://github.com/otwacloud/liveme-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/otwacloud/liveme-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+[![Node](https://img.shields.io/node/v/liveme-mcp)](https://www.npmjs.com/package/liveme-mcp)
+
+Publish your project to the internet from your AI assistant. **liveme.cloud** hosts it for free —
+static sites, Hugo and Jekyll, PHP and Laravel, Node, Python, Go, Rust and Ruby apps — and this [Model Context Protocol](https://modelcontextprotocol.io)
+server lets Claude, Cursor, Windsurf, VS Code and other MCP clients deploy it, read its logs, store its
+secrets, and manage its database, mailboxes and domain.
+
+You say *"put this on liveme"*, and the AI packs the project folder, uploads it, and gives you the live URL.
+
+## Quickest: one command
+
+```bash
+npx -y liveme-mcp init
+```
+
+It connects this computer (you confirm a code in the browser) and adds liveme to every AI tool it finds — Claude
+Code, Claude Desktop, Cursor, Windsurf and VS Code. Only a `liveme` entry is added: your other servers stay as they
+are, and a backup of each changed file is written next to it. `--dry-run` shows what it would change; `--only cursor`
+limits it to one tool. Restart your AI tool afterwards.
+
+Prefer to do it by hand? The two steps below are what `init` does.
+
+## 1. Connect this computer
+
+In the liveme client area open **Connect your AI** and copy the code (it looks like `LM-XXXX-XXXX`), then:
+
+```bash
+npx -y liveme-mcp login
+```
+
+The key is saved in `~/.config/liveme/credentials.json`, readable only by you. Codes last 10 minutes and work once.
+`npx -y liveme-mcp whoami` shows which site this computer is connected to.
+
+## 2. Add it to your AI tool
+
+**Claude Code**
+
+```bash
+claude mcp add liveme -- npx -y liveme-mcp
+```
+
+**Claude Desktop** — `claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "liveme": { "command": "npx", "args": ["-y", "liveme-mcp"] }
+  }
+}
+```
+
+**Cursor** — `~/.cursor/mcp.json` (or `.cursor/mcp.json` in the project)
+
+```json
+{
+  "mcpServers": {
+    "liveme": { "command": "npx", "args": ["-y", "liveme-mcp"] }
+  }
+}
+```
+
+**Windsurf** — `~/.codeium/windsurf/mcp_config.json`
+
+```json
+{
+  "mcpServers": {
+    "liveme": { "command": "npx", "args": ["-y", "liveme-mcp"] }
+  }
+}
+```
+
+**VS Code** — `.vscode/mcp.json`
+
+```json
+{
+  "servers": {
+    "liveme": { "type": "stdio", "command": "npx", "args": ["-y", "liveme-mcp"] }
+  }
+}
+```
+
+Prefer an environment variable over `login`? Set `LIVEME_API_KEY=lm_…` (create a key in the client area under
+API keys) in the server's `env` block.
+
+### Hosted alternative (no install)
+
+Chat apps that cannot run a local command (claude.ai, ChatGPT and other remote-MCP clients) can use the hosted
+server instead:
+
+```
+https://liveme.cloud/mcp
+```
+
+and you **sign in with liveme** when the app asks (OAuth) — no key to copy. A client without sign-in support can
+send the header `Authorization: Bearer lm_…` instead. The hosted server cannot read files on your computer, so
+`liveme_deploy_folder` is only available in this local package; the hosted one deploys files the AI writes or a
+public URL.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `liveme_deploy_folder` | Packs a local folder and publishes it. Reports each stage while it builds (unpacking, installing, building, starting), then checks that the site answers and returns the live URL — or the likely cause of a failure and the fix |
+| `liveme_deploy_files` | Publishes files written inline by the AI |
+| `liveme_deploy_from_url` | Publishes a public `.zip` / `.tar.gz` or GitHub repository |
+| `liveme_templates` · `liveme_create_from_template` | Starter projects in one call — static, React + Vite, Express or Flask with the database wired, PHP |
+| `liveme_audit_site` | After a deploy: a fix-list for the page, its files and links (missing files, broken links, blocked http:// files, missing title / viewport…) |
+| `liveme_git_connect` · `liveme_git_deploy` · `liveme_git_status` · `liveme_git_disconnect` | Connect a GitHub repository: every push to its branch deploys by itself |
+| `liveme_list_deploys` · `liveme_deploy_log` | Deploy history; one deploy with its current stage and build log |
+| `liveme_diagnose` | Why a deploy failed or the app misbehaves, and what to change (start script, port, missing package, lock file, database host, environment variable…) |
+| `liveme_check_site` | Requests the live site and the custom domain: status code, response time, certificate |
+| `liveme_rollback` | Makes an earlier deploy live again (asks for confirmation) |
+| `liveme_status` · `liveme_stats` | Site URL, what is live, usage of the plan's limits · visitors, requests, bandwidth |
+| `liveme_insights` · `liveme_stats_live` · `liveme_stats_export` | The Statistics page (paid plan): history up to 12 months against the period before, people vs bots and AI assistants, countries, devices, speed, failed pages · what is happening right now · save it as CSV |
+| `liveme_alerts` · `liveme_alerts_set` | The weekly summary and the alert emails (site down, error surge, traffic jump) — see and switch them |
+| `liveme_sites` · `liveme_site_create` | All the sites of your account and which one this connection acts on · add another when your plan has room |
+| `liveme_plan` · `liveme_plan_upgrade` · `liveme_plan_cancel` · `liveme_plan_resume` | Your plan and what it includes · change it, paid from your wallet and only with your approval of the exact price |
+| `liveme_app_logs` · `liveme_app_logs_watch` · `liveme_restart_app` | Output of the running app · follow it live for up to a minute · restart it |
+| `liveme_env_list` · `liveme_env_set` · `liveme_env_delete` | Secrets such as `OPENAI_API_KEY`, stored encrypted |
+| `liveme_database_info` · `liveme_database_create` | The free MariaDB (MySQL-compatible) database |
+| `liveme_mailboxes_list` · `liveme_mailboxes_create` · `liveme_mailboxes_password` · `liveme_mailboxes_forward` · `liveme_mailboxes_delete` | Up to 3 mailboxes on your domain; new password; forwarding to your own address |
+| `liveme_domain_status` · `liveme_domain_attach` | Use your own domain (set its nameservers to ns1/ns2.liveme.cloud) |
+| `liveme_domain_change` · `liveme_domain_change_check` · `liveme_domain_change_cancel` | Move to another domain without losing anything — switches by itself when the new domain points to liveme |
+| `liveme_domain_remove` · `liveme_address_rename` | Remove the domain · a new name.liveme.cloud address (the old one forwards for 30 days) |
+| `liveme_domain_search` · `liveme_domain_quote` | Find a domain to register and its exact price |
+| `liveme_domain_register` · `liveme_domain_renew` | Register or renew, paid from your liveme wallet — only with your approval of the exact total |
+| `liveme_domain_privacy` · `liveme_domain_privacy_set` | WHOIS privacy for a domain registered here: its state and price · switch it on or off |
+| `liveme_wallet` · `liveme_domain_orders` · `liveme_wallet_topup_link` | Wallet balance and history, domain orders · a link to add the missing amount (you pay in your browser) |
+| `liveme_dns_list` · `liveme_dns_set` · `liveme_dns_delete` | Your own DNS records (A, AAAA, CNAME, TXT, MX, SRV) |
+| `liveme_ticket_open` · `liveme_tickets_list` · `liveme_ticket_get` · `liveme_ticket_reply` · `liveme_ticket_close` | Support tickets with liveme staff — the AI shows you the text first and can attach the diagnosis |
+
+## Narrower API keys
+
+When you create a key in the client area (Connect your AI → API keys) you choose what it may do: **full**, **read only**,
+**deploy only** (read and publish — for CI or GitHub Actions; no settings, DNS, email, database changes or money) or
+**everything except money** (no domain purchases, plan changes or top-ups). liveme refuses anything else with a clear message.
+
+## Fewer tools (LIVEME_TOOLS)
+
+Some AI apps accept only so many tools across all their servers (Cursor: about 40). Set `LIVEME_TOOLS` in the
+server's `env` block to offer only some groups — `core` (publish and look after the site) is always on:
+
+```json
+{ "mcpServers": { "liveme": { "command": "npx", "args": ["-y", "liveme-mcp"], "env": { "LIVEME_TOOLS": "core,database,domains" } } } }
+```
+
+Groups: `core`, `git`, `database`, `email`, `domains`, `money`, `support`. Not set = every tool. The hosted server takes the
+same choice as `https://liveme.cloud/mcp?tools=core,database`.
+
+## Preview first
+
+Every deploy tool takes `preview: true`: the version is built but not made live, and gets its own address (`https://p--….liveme.cloud`) for 24 hours while the live site stays as it is. `liveme_promote_preview` makes it live (after you confirm), `liveme_discard_preview` ends it.
+
+## Database
+
+`liveme_database_schema` lists the tables and columns, `liveme_database_query` runs one read-only statement (up to 500 rows), and `liveme_database_import` runs a local `.sql` / `.sql.gz` file (up to 50 MB) statement by statement after you confirm. `liveme_database_export` saves a backup of the whole database as a `.sql` file on your computer.
+
+## Prompts and resources
+
+Ready-made tasks your AI app can offer by name:
+
+| Prompt | What it does |
+|---|---|
+| `publish` | Deploys the project folder, follows the build, fixes what fails, returns the live address |
+| `site_down` | Finds out why the site is down or showing errors and says what to change — changes nothing by itself |
+| `site_report` | How the site is doing over a week, month, quarter or year — visitors, bots, countries, speed, failing pages — changes nothing |
+| `connect_domain` | Puts the site on a domain you own, or a new one paid from the wallet after you approve the total |
+| `setup_email` | Creates a mailbox on your domain and returns the mail-app settings |
+
+Resources to attach as context: `liveme://site`, `liveme://deploys/latest` (with the build log), `liveme://dns`, and guides under `liveme://guides/`.
+
+## What gets uploaded
+
+`liveme_deploy_folder` respects `.gitignore` and `.livemeignore` (same syntax), never follows links that point
+outside the folder, and always leaves out `node_modules`, `.git`, virtualenvs, caches and secret files such as
+`.env` — put those values in `liveme_env_set` instead. Limits: 200 MB and 20,000 files per upload, and the space
+left on your account.
+
+liveme detects what the project is: static (or Hugo / Jekyll), PHP (Composer, Laravel), or a Node, Python, Go, Rust or Ruby app. To override it, add a `liveme.json` (`kind`: static, php, app, node, python, go, rust or ruby):
+
+```json
+{ "kind": "app", "build": "npm run build", "start": "node server.js" }
+```
+
+## MCP Registry
+
+Listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=cloud.liveme) as **`cloud.liveme/liveme`** — this package (stdio) and the hosted server `https://liveme.cloud/mcp` (Streamable HTTP, sign-in with liveme).
+
+## Versions
+
+`npx -y liveme-mcp` always starts the newest version; `npx -y liveme-mcp@0.3.0` pins one, and
+`npx -y liveme-mcp --version` prints the one you run. Versions follow semver: a major version means a tool or one
+of its inputs was removed or renamed. What changed in every release — this package and the hosted server — is on
+the [changelog](https://liveme.cloud/docs/mcp/changelog) and in [CHANGELOG.md](CHANGELOG.md); each version also has
+a [GitHub release](https://github.com/otwacloud/liveme-mcp/releases).
+
+## Security
+
+Your key is stored only on your computer, secret files are never uploaded, text written by others is returned as
+data, and buying a domain needs your approval of the exact total. Report a problem privately — see
+[SECURITY.md](SECURITY.md).
+
+## About this repository
+
+The source of the published package. It is updated from liveme's main repository with every release, so pull
+requests cannot be merged here — open an [issue](https://github.com/otwacloud/liveme-mcp/issues) instead. Setup
+help: [liveme.cloud/docs/mcp](https://liveme.cloud/docs/mcp).
+
+## License
+
+MIT

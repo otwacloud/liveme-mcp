@@ -1,0 +1,46 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "cloud.liveme/liveme",
+  "title": "liveme.cloud",
+  "description": "Free liveme.cloud hosting from your AI: deploy, starters, site audit, logs, domains, email, DB.",
+  "websiteUrl": "https://liveme.cloud/docs/mcp",
+  "repository": {
+    "url": "https://github.com/otwacloud/liveme-mcp",
+    "source": "github",
+    "id": "1482144123"
+  },
+  "version": "1.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "liveme-mcp",
+      "version": "1.3.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LIVEME_API_KEY",
+          "description": "liveme API key (lm_…). Optional after `npx liveme-mcp init`, which saves one.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://liveme.cloud/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional: Bearer lm_… API key for clients without sign-in (OAuth is offered by default).",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
